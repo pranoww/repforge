@@ -96,7 +96,7 @@ export default function Home() {
                 Muscle coverage at a glance
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                See weekly sets by body part on an interactive 3D body map and drill into exercise history and personal records.
+                See weekly sets by body part on a front and back muscle map, then tap a muscle for exercise history and personal records.
               </p>
             </div>
 
