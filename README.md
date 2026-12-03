@@ -11,6 +11,7 @@ Log every set in seconds, see every personal record, and watch your strength and
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/Neon_Postgres-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Deploys_on-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)
 
 <img src="docs/screenshots/dashboard.png" alt="RepForge home screen: start or repeat a workout, weekly stats, muscle map and recent personal records" width="100%">
 
@@ -199,3 +200,13 @@ docs/screenshots/       images used in this README
 `user_profiles` · `body_measurements` · `main_categories` (body parts) · `exercises` · `workouts` · `workout_exercises` · `exercise_sets`
 
 Every row belongs to one user, and history is archived, never deleted.
+
+## Contributing
+
+Issues and pull requests are welcome. For larger changes, please open an issue first to discuss what you would like to change. Before submitting, make sure `npm run lint` and `npm run build` pass in `frontend/` and the backend tests pass.
+
+## License
+
+RepForge is open source under the [MIT License](LICENSE).
+
+The muscle map artwork is adapted from [react-body-highlighter](https://github.com/giavinh79/react-body-highlighter) (MIT, © 2020 GV79).
