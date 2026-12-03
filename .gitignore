@@ -1,0 +1,11 @@
+.env
+.env.local
+
+# local-only notes and tooling (not published)
+.agents/
+.claude/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+PLAN.md
+design-system/

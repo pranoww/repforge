@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+/* RepForge v5: solid dark surfaces, Newsreader + Archivo, single vermilion accent. */
+@theme {
+  --color-primary: #ef6a52;
+  --color-primary-solid: #d9432b;
+  --color-primary-hover: #c03721;
+  --color-on-primary: #ffffff;
+  --color-primary-tint: rgba(239, 106, 82, 0.12);
+  --color-series-1: #ef6a52;
+  --color-series-2: #00a888;
+  --color-background: #0d0f13;
+  --color-foreground: #eceff3;
+  --color-card: #161a21;
+  --color-card-foreground: #eceff3;
+  --color-muted: #1d222b;
+  --color-muted-foreground: #9aa3b2;
+  --color-border: #252b35;
+  --color-destructive: #f87171;
+  --color-destructive-solid: #b91c1c;
+  --color-destructive-tint: rgba(239, 68, 68, 0.14);
+  --color-on-destructive: #ffffff;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-display), ui-serif, Georgia, serif;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Single shared panel surface across the app */
+.glass {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
