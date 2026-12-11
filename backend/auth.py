@@ -1,10 +1,11 @@
 import os
 import time
+from typing import Annotated
 from urllib.parse import urlsplit
 from uuid import UUID
 
 import jwt
-from fastapi import Header, HTTPException
+from fastapi import Depends, Header, HTTPException
 
 JWKS_URL = os.environ["NEON_AUTH_JWKS_URL"]
 # Neon Auth sets iss and aud to the auth host's origin, which is also the JWKS URL's origin.
@@ -40,3 +41,6 @@ def current_user_id(authorization: str = Header(default="")) -> UUID:
         return UUID(claims["sub"])
     except (jwt.PyJWTError, ValueError):
         raise HTTPException(401, "Invalid or expired token")
+
+
+User = Annotated[UUID, Depends(current_user_id)]  # endpoint parameter type: the verified user id

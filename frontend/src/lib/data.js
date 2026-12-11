@@ -5,11 +5,15 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
+import { getRequestToday } from "@/lib/today";
+
+// FastAPI's string `detail`, else the fallback message.
+const errorDetail = (data, fallback) => (typeof data?.detail === "string" && data.detail) || fallback;
 
 async function call(path, options, fallback = "Something went wrong. Please try again.") {
   const { ok, status, data } = await api(path, options);
   if (status === 401) redirect("/auth/sign-in");
-  if (!ok) return { error: (typeof data?.detail === "string" && data.detail) || fallback };
+  if (!ok) return { error: errorDetail(data, fallback) };
   if (options?.method && options.method !== "GET") revalidatePath("/", "layout");
   return { data };
 }
@@ -26,11 +30,6 @@ const NOT_FOUND = { error: "Not found" };
 // [{ id, name, description, sort_order, exercise_count }]
 export async function listBodyParts() {
   return call("/main-categories");
-}
-// { id, name, description, exercises: [{ id, name, description, session_count, last_performed_on }] }
-export async function getBodyPart(id) {
-  if (!isPositiveIntId(id)) return NOT_FOUND;
-  return call(`/main-categories/${id}`);
 }
 export async function createBodyPart({ name, description }) {
   return call("/main-categories", { method: "POST", body: { name, description } });
@@ -63,6 +62,22 @@ export async function updateExercise(id, { name, description, main_category_id }
   if (!isPositiveIntId(id)) return NOT_FOUND;
   return call(`/exercises/${id}`, { method: "PATCH", body: { name, description, main_category_id } });
 }
+// Several at once (onboarding's starter exercises): one server action and one page refresh instead of one per exercise.
+// items: [{ main_category_id, name }]. Returns { data: [created exercise] } in the same order, or { error } (others
+// in the list may still have been created; listExercises() shows them).
+export async function createExercises(items) {
+  if (!Array.isArray(items) || items.length === 0 || items.length > 60) return { error: "Pick between 1 and 60 exercises." };
+  const results = await Promise.all(
+    items.map(({ main_category_id, name }) => api("/exercises", { method: "POST", body: { main_category_id, name } })),
+  );
+  if (results.some((r) => r.status === 401)) redirect("/auth/sign-in");
+  revalidatePath("/", "layout");
+  const failed = results.find((r) => !r.ok);
+  if (failed) {
+    return { error: errorDetail(failed.data, "Could not add your exercises. Please try again.") };
+  }
+  return { data: results.map((r) => r.data) };
+}
 // { result: "deleted" | "archived" }: archived when it has workout history.
 export async function deleteExercise(id) {
   if (!isPositiveIntId(id)) return NOT_FOUND;
@@ -70,12 +85,12 @@ export async function deleteExercise(id) {
 }
 
 // ---- Workouts ----
-// [{ id, performed_on, started_at, ended_at, notes,
+// [{ id, performed_on, started_at, ended_at, notes, split_day_id,
 //    exercises: [{ name, main_category_name, set_count, best_set: { weight_kg, reps } | null }] }]  (newest first)
 export async function listWorkouts({ from, to, main_category_id, q } = {}) {
   return call(`/workouts${qs({ from, to, main_category_id, q })}`);
 }
-// { id, performed_on, started_at, ended_at, notes,
+// { id, performed_on, started_at, ended_at, notes, split_day_id,
 //   exercises: [{ workout_exercise_id, exercise_id, name, main_category_name, position,
 //                 sets: [{ set_number, set_type, weight_kg, reps }],
 //                 previous: { performed_on, sets: [...] } | null }] }   previous = last time before this workout
@@ -83,14 +98,17 @@ export async function getWorkout(id) {
   if (!isPositiveIntId(id)) return NOT_FOUND;
   return call(`/workouts/${id}`);
 }
-// performed_on: the user's local date. copyFromWorkoutId (optional): start with that past workout's exercises. Returns { id }.
-export async function startWorkout({ performed_on, copyFromWorkoutId } = {}) {
+// performed_on: the user's local date. Optional: copyFromWorkoutId (that past workout's exercises) or splitDayId
+// (that split day's exercises, in order). An unfinished workout on the same date is returned instead. Returns { id }.
+export async function startWorkout({ performed_on, copyFromWorkoutId, splitDayId } = {}) {
   if (copyFromWorkoutId != null && !isPositiveIntId(copyFromWorkoutId)) return NOT_FOUND;
+  if (splitDayId != null && !isPositiveIntId(splitDayId)) return NOT_FOUND;
   return call("/workouts", {
     method: "POST",
     body: {
       performed_on,
       ...(copyFromWorkoutId != null ? { copy_from_workout_id: copyFromWorkoutId } : {}),
+      ...(splitDayId != null ? { split_day_id: splitDayId } : {}),
     },
   });
 }
@@ -171,4 +189,32 @@ export async function getAnalytics({ weeks, today } = {}) {
 export async function getBodyPartProgress(id, { weeks, today } = {}) {
   if (!isPositiveIntId(id)) return NOT_FOUND;
   return call(`/main-categories/${id}/progress${qs({ weeks, today })}`);
+}
+
+// ---- Profile ----
+// { name, height_cm, fitness_goal, date_of_birth, gender, weight_kg }   weight_kg = latest weigh-in.
+// data is null before onboarding (no profile yet).
+export async function getProfile() {
+  const { ok, status, data } = await api("/profile");
+  if (status === 401) redirect("/auth/sign-in");
+  if (status === 404) return { data: null };
+  if (!ok) return { error: "Could not load your profile. Please try again." };
+  return { data };
+}
+// body: { name, height_cm, fitness_goal, date_of_birth, gender, weight_kg? }. weight_kg only on first-run onboarding:
+// it records the first weigh-in (on the user's local date) and the first save also creates the default body parts.
+export async function saveProfile(body) {
+  const { today } = await getRequestToday();
+  return call("/profile", { method: "PUT", body: { ...body, today } });
+}
+
+// ---- Workout split ----
+// { preset: "ppl"|"bro"|"upper_lower"|"full_body"|"custom",
+//   days: [{ id, name, body_part_ids: [id], exercise_ids: [id] }] }   days in training order; or null when none.
+export async function getSplit() {
+  return call("/split");
+}
+// Replaces the whole split (same shape). A day id may be a temporary string for a new day. Returns the saved split.
+export async function saveSplit(split) {
+  return call("/split", { method: "PUT", body: split }, "Could not save your split. Please try again.");
 }

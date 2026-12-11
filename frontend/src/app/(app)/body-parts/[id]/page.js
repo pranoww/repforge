@@ -1,40 +1,9 @@
-import Link from "next/link";
-import { connection } from "next/server";
-import { Suspense } from "react";
-import { ArrowLeft } from "lucide-react";
-import { getBodyPart } from "@/lib/data";
-import { ErrorBanner, PageLoading } from "@/components/ui";
-import BodyPartDetailClient from "./body-part-detail-client";
+import { redirect } from 'next/navigation';
 
-export const metadata = { title: "Body part" };
+// Only redirects, so it waits for the URL instead of streaming a shell (cacheComponents).
+export const instant = false;
 
-async function BodyPartDetailContent({ params }) {
-  await connection();
+export default async function BodyPartPage({ params }) {
   const { id } = await params;
-  const { data, error } = await getBodyPart(id);
-
-  if (error || !data) {
-    return (
-      <div className="space-y-4">
-        <Link
-          href="/body-parts"
-          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Body parts
-        </Link>
-        <ErrorBanner message={error || "Body part not found."} />
-      </div>
-    );
-  }
-
-  return <BodyPartDetailClient bodyPart={data} />;
-}
-
-export default function BodyPartDetailPage({ params }) {
-  return (
-    <Suspense fallback={<PageLoading label="Loading exercises…" />}>
-      <BodyPartDetailContent params={params} />
-    </Suspense>
-  );
+  redirect(`/progress/body-parts/${encodeURIComponent(id)}`);
 }

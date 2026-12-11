@@ -1,17 +1,14 @@
 """Phase 3: exercise progress, personal records and the dashboard summary. Warm-up sets never count."""
 import datetime as dt
 from typing import Annotated
-from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query
 
-from auth import current_user_id
+from auth import User
 from validation import Day
-from db import get_db
+from db import Db, found
 
 router = APIRouter()
-User = Annotated[UUID, Depends(current_user_id)]
-Db = Annotated[object, Depends(get_db)]
 
 # One row per (exercise, workout) with the session's best numbers. e1rm = Epley estimated one-rep max.
 SESSIONS = """
@@ -61,8 +58,7 @@ def exercise_progress(
     to: Day | None = None,
 ):
     """Per-session series (oldest first, for charts) plus all-time summary and records."""
-    if not db.execute("select 1 from exercises where id = %s and user_id = %s", (ex_id, user)).fetchone():
-        raise HTTPException(404, "Exercise not found")
+    found(db.execute("select 1 from exercises where id = %s and user_id = %s", (ex_id, user)).fetchone(), "Exercise not found")
     params = {"user": user, "ex": ex_id, "from": from_, "to": to}
     sessions = db.execute(
         f"""select performed_on, workout_id, max_weight_kg, max_reps, e1rm_kg, volume_kg, set_count from ({SESSIONS}) s
@@ -224,9 +220,10 @@ def analytics(user: User, db: Db, weeks: Annotated[int, Query(ge=4, le=52)] = 12
 @router.get("/main-categories/{mc_id}/progress")
 def body_part_progress(mc_id: int, user: User, db: Db, weeks: Annotated[int, Query(ge=4, le=52)] = 12, today: Day | None = None):
     """One body part's training over the last `weeks` weeks: weekly trend, each exercise's e1RM series, recent sessions."""
-    mc = db.execute("select id, name from main_categories where id = %s and user_id = %s", (mc_id, user)).fetchone()
-    if mc is None:
-        raise HTTPException(404, "Body part not found")
+    mc = found(
+        db.execute("select id, name from main_categories where id = %s and user_id = %s", (mc_id, user)).fetchone(),
+        "Body part not found",
+    )
     today = today or dt.date.today()
     start = today - dt.timedelta(days=today.weekday()) - dt.timedelta(weeks=weeks - 1)
     p = {"user": user, "ex": None, "mc": mc_id, "start": start, "today": today}

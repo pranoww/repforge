@@ -1,5 +1,7 @@
 import os
+from typing import Annotated
 
+from fastapi import Depends, HTTPException
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
@@ -22,3 +24,13 @@ def get_db():
     pool.open()  # no-op once open
     with pool.connection() as conn:
         yield conn
+
+
+Db = Annotated[object, Depends(get_db)]  # endpoint parameter type: the request's connection
+
+
+def found(row, what="Not found"):
+    """Return the row, or raise 404 with the given message if the query found nothing."""
+    if row is None:
+        raise HTTPException(404, what)
+    return row

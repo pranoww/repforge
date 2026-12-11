@@ -1,4 +1,4 @@
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3100";
+import { SITE_URL } from "@/lib/site";
 
 export default function robots() {
   return {
@@ -15,6 +15,8 @@ export default function robots() {
         "/body-parts",
         "/analytics",
         "/onboarding",
+        "/profile",
+        "/progress",
       ],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,

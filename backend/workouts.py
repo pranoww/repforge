@@ -1,28 +1,18 @@
 """Phase 2 endpoints: body parts, exercises, workouts and sets. Every query is scoped to the verified user."""
-import datetime as dt
 from decimal import Decimal
 from typing import Annotated, Literal
-from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query
 from psycopg import errors, sql
 from pydantic import BaseModel, Field
 
-from auth import current_user_id
+from auth import User
 from validation import Day, Num
-from db import get_db
+from db import Db, found
 
 router = APIRouter()
-User = Annotated[UUID, Depends(current_user_id)]
-Db = Annotated[object, Depends(get_db)]
 
 Name = Annotated[str, Field(min_length=1, max_length=80)]
-
-
-def found(row, what="Not found"):
-    if row is None:
-        raise HTTPException(404, what)
-    return row
 
 
 def update_row(db, table, row_id, user, changes):
@@ -229,6 +219,7 @@ def delete_exercise(ex_id: int, user: User, db: Db):
 class WorkoutIn(BaseModel):
     performed_on: Day
     copy_from_workout_id: int | None = None  # start with the same exercises (in order) as one of your past workouts
+    split_day_id: int | None = None  # start with that split day's exercises (in the day's order)
 
 
 class WorkoutPatch(BaseModel):
@@ -277,7 +268,7 @@ def workout_exercise_items(db, user, workout, we_id=None):
 def own_workout(db, workout_id, user):
     return found(
         db.execute(
-            "select id, performed_on, started_at, ended_at, notes from workouts where id = %s and user_id = %s", (workout_id, user)
+            "select id, performed_on, started_at, ended_at, notes, split_day_id from workouts where id = %s and user_id = %s", (workout_id, user)
         ).fetchone(),
         "Workout not found",
     )
@@ -294,7 +285,7 @@ def list_workouts(
 ):
     # shortcut: newest 100 only, no paging; add a cursor (performed_on, id) when history pages get long.
     return db.execute(
-        """select w.id, w.performed_on, w.started_at, w.ended_at, w.notes,
+        """select w.id, w.performed_on, w.started_at, w.ended_at, w.notes, w.split_day_id,
                   coalesce((select json_agg(json_build_object(
                       'name', e.name, 'main_category_name', mc.name,
                       'set_count', (select count(*) from exercise_sets s where s.workout_exercise_id = we.id),
@@ -323,12 +314,50 @@ def list_workouts(
 
 @router.post("/workouts", status_code=201)
 def start_workout(body: WorkoutIn, user: User, db: Db):
+    """Start a workout: empty, from a split day, or as a copy of a past workout. An unfinished workout on the same
+    date is returned instead, so a double tap or a second device never creates a duplicate."""
+    split_day_id = body.split_day_id
+    if split_day_id is not None:
+        found(db.execute("select 1 from split_days where id = %s and user_id = %s", (split_day_id, user)).fetchone(), "Split day not found")
     if body.copy_from_workout_id is not None:
-        own_workout(db, body.copy_from_workout_id, user)
-    new = db.execute(
-        "insert into workouts (user_id, performed_on, started_at) values (%s, %s, now()) returning id", (user, body.performed_on)
+        source = own_workout(db, body.copy_from_workout_id, user)
+        if split_day_id is None:
+            split_day_id = source["split_day_id"]
+    # One start per user and date at a time (released at commit): a double tap or a second device waits here,
+    # then finds the workout the first one created, so no duplicate and the plan is added only once.
+    db.execute("select pg_advisory_xact_lock(hashtextextended(%s, 0))", (f"start_workout:{user}:{body.performed_on}",))
+    open_ = db.execute(
+        "select id from workouts where user_id = %s and performed_on = %s and ended_at is null order by id desc limit 1",
+        (user, body.performed_on),
     ).fetchone()
-    if body.copy_from_workout_id is not None:
+    if open_:
+        has_plan = body.split_day_id is not None or body.copy_from_workout_id is not None
+        if not has_plan or db.execute(
+            "select 1 from workout_exercises where workout_id = %s and user_id = %s limit 1", (open_["id"], user)
+        ).fetchone():
+            return open_  # Nothing to add, or it already has exercises: never mix two plans.
+        # Still empty: give it the requested plan below, as if it had just been created.
+        if split_day_id is not None:
+            db.execute(
+                "update workouts set split_day_id = %s, updated_at = now() where id = %s and user_id = %s",
+                (split_day_id, open_["id"], user),
+            )
+        new = open_
+    else:
+        new = db.execute(
+            "insert into workouts (user_id, performed_on, started_at, split_day_id) values (%s, %s, now(), %s) returning id",
+            (user, body.performed_on, split_day_id),
+        ).fetchone()
+    if body.split_day_id is not None:
+        # The day's exercises in the day's order; sets start empty (the UI pre-fills from "previous"). Archived ones are skipped.
+        db.execute(
+            """insert into workout_exercises (user_id, workout_id, exercise_id, position)
+               select %(user)s, %(new)s, x.exercise_id, row_number() over (order by x.position) - 1
+               from split_day_exercises x join exercises e on e.id = x.exercise_id and e.archived_at is null
+               where x.split_day_id = %(day)s and x.user_id = %(user)s""",
+            {"user": user, "new": new["id"], "day": body.split_day_id},
+        )
+    elif body.copy_from_workout_id is not None:
         # Same exercises in the same order; sets start empty (the UI pre-fills from "previous"). Archived exercises are skipped.
         db.execute(
             """insert into workout_exercises (user_id, workout_id, exercise_id, position)

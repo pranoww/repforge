@@ -13,58 +13,57 @@ Log every set in seconds, see every personal record, and watch your strength and
 ![Vercel](https://img.shields.io/badge/Deploys_on-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)
 
-<img src="docs/screenshots/dashboard.png" alt="RepForge home screen: start or repeat a workout, weekly stats, muscle map and recent personal records" width="100%">
+<img src="docs/screenshots/desktop-home.png" alt="RepForge home screen: the next split day to train, the other days, this week's workouts and latest records" width="100%">
 
 </div>
 
 ## Why RepForge
 
-Most workout apps are built for browsing on a sofa. RepForge is built for the 90 seconds between sets: one hand, sweaty thumbs, no time to type. Last session's numbers are already filled in, a whole workout can be repeated in one tap, and every screen has a single obvious next action.
+Most workout apps are built for browsing on a sofa. RepForge is built for the 90 seconds between sets: one hand, sweaty thumbs, no time to type. Last session's numbers are already filled in, your next split day starts in one tap, and every screen has a single obvious next action.
 
 ## Features
 
 ### Logging that gets out of your way
-- **Pre-filled sets.** Opening an exercise shows exactly what you lifted last time, ready to confirm or adjust.
-- **Repeat a workout in one tap.** Start today's session as a copy of a previous one.
-- **Steppers and quick picks.** Nudge weight and reps with large buttons, pick frequent exercises from chips, and use the built-in rest timer.
-- **Warm-up sets** are tracked separately and never count towards records or volume.
+- **Workout split.** Pick a preset (for example push, pull, legs) or build your own days during a short first-run setup. Home suggests the day after the one you trained last; one tap starts it with that day's exercises in order.
+- **Pre-filled sets.** Each exercise shows what you lifted last time. Tick a set to save it, or fill every row with "Same as last time".
+- **Fast entry.** Large ±2.5 kg and ±1 rep steppers, autosave on every tick, typed numbers kept on the device until the workout is finished.
+- **Rest timer** that starts when you tick a set, keeps time while the phone sleeps and vibrates when it's done.
+- **Set types.** Working, warm-up, drop and failure sets. Warm-up sets never count towards records or volume.
+- **Finish summary** with time, sets, volume and any personal records you just set.
 
 ### Progress you can actually see
-- **Automatic personal records.** Heaviest weight, most reps, best estimated one-rep max (Epley) and highest volume, detected as you log.
-- **Analytics.** Weekly volume, sets per body part, and strength trends for your top lifts over 4 weeks, 12 weeks, 6 months or a year.
-- **Muscle map.** A front and back anatomy view coloured by this week's sets. Tap any muscle to open its weekly trend, exercises and recent history.
-- **Exercise pages.** Progress chart (est. 1RM, top weight, volume), records timeline and full session history.
+- **Automatic personal records.** Heaviest weight, most reps, best estimated one-rep max (Epley) and highest volume.
+- **Progress tab.** Totals for 4 weeks, 12 weeks, 6 months or a year; weekly volume; body weight; strength trends for your most trained lifts; and every past workout.
+- **Muscle map.** A front and back figure shaded by average working sets per week. Tap a muscle for that body part's sets and volume per week, its exercises and recent sessions.
+- **Exercise progress.** Est. 1RM, top weight and volume chart, records and session history, with a "Log it now" button.
 
 ### Body tracking
-- Log body weight, body fat and measurements (waist, chest, arm and more), one entry per day.
+- A one-field weigh-in on the Profile tab, plus a full history of weight and tape measurements (waist, chest, arm, thigh, hip, neck), one entry per day.
 - **7-day rolling average** smooths out daily water-weight noise, with a 30-day change at a glance.
 
 ### Organised your way
-- **Body parts → exercises → workouts → sets.** Every level can be created, renamed and archived.
-- **Nothing is ever lost.** Deleting archives a record instead of erasing your training history.
-- **History** with search, date filters and body-part filters.
+- **Body parts → exercises → workouts → sets.** Exercises are listed by split day (in order) or by body part; tap one to log it now. Rename, move, reorder and delete sit in a small ⋯ menu.
+- **History stays.** Body parts and exercises you have trained are archived, not erased; deleting a workout or a weigh-in removes it.
 
 ## Screenshots
 
-| Workout logging | Analytics |
+| Home | Workout logger |
 | --- | --- |
-| <img src="docs/screenshots/workout.png" alt="Workout screen with sets, previous numbers and personal records"> | <img src="docs/screenshots/analytics.png" alt="Analytics: weekly volume, sets per body part and strength trends"> |
-| **Muscle map with body-part drill-down** | **Exercise progress** |
-| <img src="docs/screenshots/body-map.png" alt="Muscle map with Legs selected and its weekly trend panel"> | <img src="docs/screenshots/exercise.png" alt="Bench press progress chart, records and stats"> |
-| **Body measurements** | **Landing page** |
-| <img src="docs/screenshots/body.png" alt="Body measurements with 7-day average"> | <img src="docs/screenshots/landing.png" alt="Public landing page"> |
+| <img src="docs/screenshots/mobile-home.png" alt="Home on a phone: up next split day with a start button, other days and this week"> | <img src="docs/screenshots/mobile-workout.png" alt="Workout logger with last time's numbers, kg and reps inputs, done ticks and steppers"> |
+| **Progress and muscle map** | **Exercise progress** |
+| <img src="docs/screenshots/mobile-progress.png" alt="Progress: totals for 12 weeks and a front and back muscle map"> | <img src="docs/screenshots/mobile-exercise-progress.png" alt="Bench press progress: est. 1RM, heaviest, best set and a 6-month chart"> |
+| **Exercises** | **Profile** |
+| <img src="docs/screenshots/mobile-exercises.png" alt="Exercises grouped by body part, each with a log button"> | <img src="docs/screenshots/mobile-profile.png" alt="Profile: today's weight, workout split and details"> |
 
-### On your phone
+### On a larger screen
 
 <p align="center">
-  <img src="docs/screenshots/mobile-dashboard.png" alt="Home on mobile" width="30%">
+  <img src="docs/screenshots/desktop-progress.png" alt="Progress on desktop with the muscle map and sets per body part" width="49%">
   &nbsp;
-  <img src="docs/screenshots/mobile-workout.png" alt="Workout on mobile" width="30%">
-  &nbsp;
-  <img src="docs/screenshots/mobile-analytics.png" alt="Analytics on mobile" width="30%">
+  <img src="docs/screenshots/landing.png" alt="Public landing page" width="49%">
 </p>
 
-The interface is mobile-first with 44px+ touch targets, a bottom tab bar on phones, an icon rail on tablets and a full sidebar on desktop.
+The interface is mobile-first with 44px+ touch targets, a bottom tab bar on phones, an icon rail on tablets and a full sidebar on desktop. The workout logger and first-run setup are full screen, without tabs.
 
 ## Tech stack
 
@@ -104,7 +103,7 @@ flowchart LR
 ## Getting started
 
 ### Prerequisites
-- Node.js 20+ and Python 3.12+
+- Node.js 20.9+ and Python 3.12+
 - A [Neon](https://neon.tech) project with Neon Auth enabled
 
 ### 1. Configure environment variables
@@ -162,6 +161,7 @@ cd backend
 NEON_AUTH_BASE_URL=... .venv/bin/python tests/smoke_test.py
 NEON_AUTH_BASE_URL=... .venv/bin/python tests/phase2_test.py     # logging
 NEON_AUTH_BASE_URL=... .venv/bin/python tests/phase3_test.py     # progress, analytics
+NEON_AUTH_BASE_URL=... .venv/bin/python tests/split_test.py      # workout split
 NEON_AUTH_BASE_URL=... .venv/bin/python tests/security_test.py
 ```
 
@@ -180,26 +180,36 @@ Create two Vercel projects from this repository, with root directories `frontend
 
 ```
 frontend/
-  src/app/(app)/        signed-in app: dashboard, workouts, analytics, history, exercises, body
+  src/app/page.js       public landing page
   src/app/auth/         sign-in and sign-up
-  src/components/       navigation, dialogs and shared UI
-  src/lib/data.js       server actions: the only data access layer
+  src/app/(app)/        tabbed app: dashboard (home), progress (+ body-parts/[id], exercises/[id]),
+                        exercises, profile (+ body, edit, split); old URLs redirect here
+  src/app/(focus)/      full screen, no tabs: workouts/[id] (logger), onboarding
+  src/components/       one folder per area; the screen folders have a loadX.js data loader and their views:
+                        home, workout, progress, exercises, profile, body, charts, shell, ui
+  src/lib/data.js       server actions: the only data access layer (calls FastAPI via api.js)
+  src/lib/              splits, dates, ranges and starter exercises
 backend/
   main.py               app setup and profile
   workouts.py           body parts, exercises, workouts and sets
+  split.py              workout split: ordered days with body parts and exercises
   body.py               body measurements
   progress.py           records, analytics, dashboard and progress
   auth.py               JWT verification
+  db.py                 connection pool
+  validation.py         shared input types and bounds
+  migrate.py            applies migrations/*.sql in order
+  seed_demo.py          demo data for a development account
   migrations/           numbered SQL migrations
-  tests/                API, progress and security tests
+  tests/                API, split, progress and security tests
 docs/screenshots/       images used in this README
 ```
 
 ## Data model
 
-`user_profiles` · `body_measurements` · `main_categories` (body parts) · `exercises` · `workouts` · `workout_exercises` · `exercise_sets`
+`user_profiles` · `body_measurements` · `main_categories` (body parts) · `exercises` · `workouts` · `workout_exercises` · `exercise_sets` · `splits` · `split_days` · `split_day_body_parts` · `split_day_exercises`
 
-Every row belongs to one user, and history is archived, never deleted.
+Every row belongs to one user. Body parts and exercises with history are archived, not erased; deleted workouts and weigh-ins are removed.
 
 ## Contributing
 

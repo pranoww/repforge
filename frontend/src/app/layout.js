@@ -1,21 +1,20 @@
 import { Archivo, Newsreader } from "next/font/google";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-const display = Newsreader({
-  variable: "--font-display",
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
   subsets: ["latin"],
   weight: ["600"],
   display: "swap",
 });
 
-const body = Archivo({
-  variable: "--font-body",
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3100";
 const DESCRIPTION =
   "Log gym sets in seconds with last session numbers pre-filled, track body weight trends, and see personal records and weekly volume.";
 
@@ -54,12 +53,13 @@ export const metadata = {
 export const viewport = {
   themeColor: "#0d0f13",
   colorScheme: "dark",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
+    <html lang="en" className={`${newsreader.variable} ${archivo.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col">
         {children}
       </body>
     </html>

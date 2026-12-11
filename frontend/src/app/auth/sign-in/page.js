@@ -3,7 +3,7 @@ import { signIn } from "../actions";
 
 export const metadata = {
   title: "Sign in",
-  description: "Sign in to RepForge to log gym sets, repeat recent workouts, and review your progress.",
+  description: "Sign in to RepForge to log gym sets, follow your workout split, and review your progress.",
 };
 
 export default function SignInPage() {

@@ -1,19 +1,15 @@
 """Phase 3: body measurements (one row per user per day; history is never overwritten by other days)."""
-import datetime as dt
 from decimal import Decimal
 from typing import Annotated
-from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field, model_validator
 
-from auth import current_user_id
+from auth import User
 from validation import Day, Num
-from db import get_db
+from db import Db
 
 router = APIRouter()
-User = Annotated[UUID, Depends(current_user_id)]
-Db = Annotated[object, Depends(get_db)]
 
 FIELDS = ["weight_kg", "body_fat_pct", "waist_cm", "chest_cm", "arm_cm", "thigh_cm", "hip_cm", "neck_cm"]
 Cm = Num(1, gt=0, le=Decimal("9999.9")) | None

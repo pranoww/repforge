@@ -1,23 +1,21 @@
 import datetime as dt
 from contextlib import asynccontextmanager
 import os
-from decimal import Decimal
 from enum import Enum
-from typing import Annotated
-from uuid import UUID
 
 from dotenv import load_dotenv
 
 load_dotenv()
 
-from fastapi import Depends, FastAPI, HTTPException  # noqa: E402
+from fastapi import FastAPI, HTTPException  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
-from auth import current_user_id  # noqa: E402
+from auth import User  # noqa: E402
 from validation import Day, Num  # noqa: E402
-from db import get_db, pool  # noqa: E402
+from db import Db, pool  # noqa: E402
 from body import router as body_router  # noqa: E402
 from progress import router as progress_router  # noqa: E402
+from split import router as split_router  # noqa: E402
 from workouts import router as workouts_router  # noqa: E402
 
 # Interactive docs only when API_DOCS=1 (local dev); in production the schema is not published.
@@ -34,8 +32,7 @@ app = FastAPI(title="RepForge API", lifespan=lifespan, docs_url="/docs" if _docs
 app.include_router(workouts_router)
 app.include_router(body_router)
 app.include_router(progress_router)
-User = Annotated[UUID, Depends(current_user_id)]
-Db = Annotated[object, Depends(get_db)]
+app.include_router(split_router)
 
 DEFAULT_BODY_PARTS = ["Chest", "Back", "Shoulders", "Biceps", "Triceps", "Legs", "Abs", "Forearms", "Calves", "Glutes"]
 

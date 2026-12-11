@@ -1,44 +1,345 @@
 @import "tailwindcss";
 
-/* RepForge v5: solid dark surfaces, Newsreader + Archivo, single vermilion accent. */
+/* RepForge tokens. Monochrome dark: white is the only accent, red only for errors. */
 @theme {
-  --color-primary: #ef6a52;
-  --color-primary-solid: #d9432b;
-  --color-primary-hover: #c03721;
-  --color-on-primary: #ffffff;
-  --color-primary-tint: rgba(239, 106, 82, 0.12);
-  --color-series-1: #ef6a52;
-  --color-series-2: #00a888;
-  --color-background: #0d0f13;
-  --color-foreground: #eceff3;
-  --color-card: #161a21;
-  --color-card-foreground: #eceff3;
-  --color-muted: #1d222b;
-  --color-muted-foreground: #9aa3b2;
-  --color-border: #252b35;
-  --color-destructive: #f87171;
-  --color-destructive-solid: #b91c1c;
-  --color-destructive-tint: rgba(239, 68, 68, 0.14);
-  --color-on-destructive: #ffffff;
-  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-display), ui-serif, Georgia, serif;
+  --color-bg: #0b0b0c;
+  --color-panel: #161617;
+  --color-raised: #1e1e20;
+  --color-pressed: #29292c;
+  --color-line: #2a2a2d;
+  --color-line-strong: #3d3d41;
+  --color-ink: #f5f5f5;
+  --color-muted: #9a9a9e;
+  --color-faint: #76767b;
+  --color-accent: #f5f5f5;
+  --color-accent-solid: #f5f5f5;
+  --color-on-accent: #0b0b0c;
+  --color-danger: #ff8f85;
+
+  --radius-panel: 12px;
+  --radius-control: 10px;
 }
 
-:root {
-  color-scheme: dark;
+/* next/font variables resolve at use time */
+@theme inline {
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 }
 
-body {
-  font-variant-numeric: tabular-nums;
+@layer base {
+  html {
+    background: var(--color-bg);
+    color-scheme: dark;
+  }
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 35%, transparent);
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-faint);
+    opacity: 1;
+  }
 }
 
-/* Single shared panel surface across the app */
+@layer components {
+  .page {
+    width: 100%;
+    max-width: 1200px;
+    padding: 24px 16px 32px;
+  }
+  @media (min-width: 640px) {
+    .page { padding-inline: 24px; }
+  }
+  @media (min-width: 1024px) {
+    .page { padding: 40px 40px 48px; }
+  }
+
+  .panel {
+    background: var(--color-panel);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-panel);
+  }
+
+  /* Buttons: one definition, reused everywhere */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--radius-control);
+    border: 1px solid transparent;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    transition: background-color 120ms, border-color 120ms, color 120ms;
+    cursor: pointer;
+    user-select: none;
+  }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-lg { min-height: 52px; font-size: 16px; }
+  .btn-sm { min-height: 44px; padding: 0 12px; font-size: 14px; font-weight: 500; }
+
+  .btn-primary { background: var(--color-accent-solid); color: var(--color-on-accent); }
+  .btn-primary:not(:disabled):hover { background: #ffffff; }
+  .btn-primary:not(:disabled):active { background: #d6d6d9; }
+
+  .btn-secondary {
+    background: var(--color-raised);
+    border-color: var(--color-line);
+    color: var(--color-ink);
+  }
+  .btn-secondary:not(:disabled):hover { background: var(--color-pressed); border-color: var(--color-line-strong); }
+  .btn-secondary:not(:disabled):active { background: #333337; }
+
+  .btn-quiet { background: transparent; color: var(--color-muted); }
+  .btn-quiet:not(:disabled):hover { background: var(--color-raised); color: var(--color-ink); }
+  .btn-quiet:not(:disabled):active { background: var(--color-pressed); }
+
+  .btn-danger {
+    background: transparent;
+    border-color: color-mix(in srgb, var(--color-danger) 55%, transparent);
+    color: var(--color-danger);
+  }
+  .btn-danger:not(:disabled):hover { background: color-mix(in srgb, var(--color-danger) 10%, transparent); }
+
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: var(--radius-control);
+    color: var(--color-muted);
+    transition: background-color 120ms, color 120ms;
+  }
+  .icon-btn:hover { background: var(--color-raised); color: var(--color-ink); }
+  .icon-btn:active { background: var(--color-pressed); }
+
+  .link {
+    color: var(--color-ink);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--color-line-strong);
+    text-underline-offset: 4px;
+  }
+  .link:hover { text-decoration-color: var(--color-ink); }
+
+  /* Form fields */
+  .label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+  .input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--color-line);
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-size: 16px;
+    transition: border-color 120ms;
+  }
+  .input:hover { border-color: var(--color-line-strong); }
+  .input:focus { border-color: var(--color-accent); outline: none; }
+  .input:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+  .input[aria-invalid="true"] { border-color: var(--color-danger); }
+  textarea.input { padding: 10px 12px; min-height: 96px; resize: vertical; }
+
+  .field-error {
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--color-danger);
+  }
+
+  /* Rows that act as one big button */
+  .row-btn {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 12px;
+    min-height: 60px;
+    padding: 10px 20px;
+    text-align: left;
+    transition: background-color 120ms;
+  }
+  .row-btn:not(:disabled):hover { background: var(--color-raised); }
+  .row-btn:disabled { cursor: default; }
+
+  /* Menu */
+  .menu-item {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 15px;
+    text-align: left;
+    color: var(--color-ink);
+  }
+  .menu-item:hover,
+  .menu-item:focus-visible { background: var(--color-pressed); outline: none; }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    flex: none;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--color-line);
+    color: var(--color-muted);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .chip:hover { color: var(--color-ink); border-color: var(--color-line-strong); }
+  .chip[aria-pressed="true"] {
+    color: var(--color-ink);
+    background: var(--color-raised);
+    border-color: var(--color-ink);
+  }
+
+  .skeleton {
+    background: var(--color-raised);
+    border-radius: var(--radius-control);
+    animation: rf-pulse 1.6s ease-in-out infinite;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 12px;
+    top: -60px;
+    z-index: 60;
+    padding: 10px 14px;
+    border-radius: var(--radius-control);
+    background: var(--color-ink);
+    color: var(--color-bg);
+    font-weight: 600;
+  }
+  .skip-link:focus { top: 12px; }
+
+  /* Sheet: bottom sheet on phones, side panel on desktop */
+  .sheet {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+  }
+  .sheet::backdrop { background: rgb(0 0 0 / 0.62); }
+  .sheet-panel {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    max-height: 90dvh;
+    background: var(--color-panel);
+    border-top: 1px solid var(--color-line);
+    border-radius: 16px 16px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    animation: rf-sheet-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @media (min-width: 1024px) {
+    .sheet-panel {
+      inset-inline: auto;
+      right: 0;
+      top: 0;
+      width: 440px;
+      max-height: none;
+      border-top: 0;
+      border-left: 1px solid var(--color-line);
+      border-radius: 0;
+      animation-name: rf-sheet-left;
+    }
+  }
+}
+
+@keyframes rf-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes rf-sheet-left {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@keyframes rf-step-next {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes rf-step-back {
+  from { opacity: 0; transform: translateX(-24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes rf-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes rf-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes rf-pulse {
+  50% { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Legacy tokens kept only for the sign-in and sign-up pages (app/auth/* via components/ui.js), mapped to the palette above. */
+@theme {
+  --color-background: #0b0b0c;
+  --color-foreground: #f5f5f5;
+  --color-card: #161617;
+  --color-border: #2a2a2d;
+  --color-muted-foreground: #9a9a9e;
+  --color-primary: #f5f5f5;
+  --color-primary-solid: #f5f5f5;
+  --color-primary-hover: #ffffff;
+  --color-on-primary: #0b0b0c;
+  --color-destructive: #ff8f85;
+  --color-destructive-tint: rgba(255, 143, 133, 0.1);
+}
+@theme inline {
+  --font-heading: var(--font-newsreader), Georgia, serif;
+}
 .glass {
   background: var(--color-card);
   border: 1px solid var(--color-border);
   border-radius: 12px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
 }
